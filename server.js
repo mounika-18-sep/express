@@ -1,6 +1,7 @@
 const express=require("express")
 const connectDB=require("./config/db/db")
 const user_model = require("./models/user.model")
+const bcrypt=require("bcrypt")
   const app=express()
   app.use(express.json())
 // connecters
@@ -62,6 +63,27 @@ app.put("/updateuser/:id",async(req,res)=>{
    res.status(500).json({message:"internal server error"})
   }
 })
+// patch..
+app.patch("/forget_password",async(req,res)=>{
+  try{
+    const {email,password}=req.body
+    if(!email)return res.status(404).json({message:"email is required"})
+      const user= await user_model.findOne({email})
+    if(!user)return res.status(404).json({message:"email not registr"})
+      if(!password)return res.status(400).json({message:" password is requird"})
+        const newpassword=password
+      const result=await user_model.findByIdAndUpdate(user._id,{password:newpassword},{new:true})
+      console.log(result)
+      return res.status(200).json({message:"password update",result})
+  }
+  catch(error){
+    console.log(error)
+ res.status(500).json({message:"internal server error"})
+  }
+
+})
+
+
  //  delete
     app.delete("/delete/:id",async(req,res)=>{
       try{
